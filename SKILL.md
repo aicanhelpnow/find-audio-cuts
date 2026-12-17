@@ -1,6 +1,6 @@
 ---
 name: find-audio-cuts
-description: Find, verify, and export short audio clips about a requested topic from an interview, podcast, meeting, recording, or YouTube video. Use for sound bites, clips by speaker or quote, clips in one or several duration ranges, WAV or MP3 exports, and timestamp-only selections.
+description: Find, verify, and export short audio clips about a requested topic from an interview, podcast, meeting, recording, or YouTube video. Find publisher copies when the linked audio cannot be exported. Use for sound bites, clips by speaker or quote, clips in one or several duration ranges, WAV or MP3 exports, and timestamp-only selections.
 ---
 
 # Find Audio Cuts
@@ -14,7 +14,6 @@ description: Find, verify, and export short audio clips about a requested topic 
 ## Read the source
 
 - Work from the uploaded file or another authorized source. Use an existing timestamped transcript for discovery when available. Compare it against the recording before treating the words or edit points as exact.
-- For YouTube, accept watch, Shorts, or share URLs. Obtain accessible captions or use a timestamped transcript supplied by the user. Titles, descriptions, and snippets can identify the video, but cannot substitute for timed evidence. With captions only, give approximate ranges and a link per pick, such as `https://www.youtube.com/watch?v=VIDEO_ID&t=83s`, with the real video ID and the start rounded down to a whole second. Return these picks even if no WAV export is possible. To export from a link, use authorized media that the environment can access, such as a matching file supplied by the user. Do not bypass access controls or download restrictions. Confirm that the file matches the linked version before reusing timings. If links and captions are inaccessible, ask for a recording or timestamped transcript.
 - For local transcription and export, use Python with `faster-whisper`, plus `ffmpeg` and `ffprobe`. No plugin or MCP is required. Check the environment first. Install missing dependencies only where the environment permits it. Prefer on-device or in-workspace transcription for private recordings. If neither transcription nor media tools are available, give only results supported by the material you can access. Never claim an export happened if it didn't.
 - Start with `tiny.en` for clear English speech. Use a multilingual or larger model when needed and available. First use may download model weights. A local model directory works offline. Decode a 16 kHz mono copy for recognition and retain the original for export. Example for a Python environment with NumPy and faster-whisper:
 
@@ -39,6 +38,13 @@ description: Find, verify, and export short audio clips about a requested topic 
 
   Select the relevant track if it is not the first. For long recordings, transcribe sequential windows with slight overlap if needed to fit memory. Add each window's offset to its timestamps and deduplicate overlapping words.
 
+## Find the original media for a YouTube clip
+
+1. Use the YouTube link to identify the recording and the requested remarks. Collect the title, channel, show, guest, date, runtime, and any user-supplied time ranges. Use accessible captions to identify likely in/out words and nearby speaker changes. Search snippets can identify candidates. Confirm the spoken words using the captions or source audio.
+2. If the linked media is unavailable for export, including an HTTP 403, search for the original recording. Start with the exact title. If needed, search the show, guest, date, and a distinctive phrase. Check the broadcaster's video or show page, the matching local-station article and its embedded player, and the same episode in the official podcast or its public RSS feed. Follow authorized public media offered by the publisher, such as MP4, MP3, or an HLS stream. Never bypass a sign-in wall, access control, or download restriction. Reuse a verified source across all cuts from the same recording.
+3. Match the requested passage to the replacement recording before cutting. Compare the opening, a point within the passage, and the closing against the linked version where evidence is available. Check each range independently if there are multiple ranges. Ads, introductions, and edits can change the offset. Use the matched source's clock. Reject a candidate that omits the requested words or changes their context. When a user explicitly requires exact timestamps and you cannot establish a reliable clock mapping, flag the uncertainty and request the exact recording rather than guessing.
+4. If no usable recording is available, return verified caption-based picks with approximate start/end times and clickable YouTube timestamp links. State that no audio file was created. Ask for the original recording or a playable publisher link if an export is still needed.
+
 ## Select and cut
 
 1. Read enough of the surrounding conversation to preserve the meaning. Prefer complete thoughts with clear starts and ends. Keep qualifications, speaker changes, and negation in context. Rank direct relevance first, then clarity and audio quality. Prefer distinct clips and limit overlap unless the user asks for several lengths of the same passage.
@@ -53,6 +59,11 @@ description: Find, verify, and export short audio clips about a requested topic 
    ```
 
 4. Check the exported file exists, decodes, and fits its assigned range. Listen to boundaries when possible. Otherwise re-transcribe the export to check the cues and inspect the nearby waveform or silence. For formats with encoder padding, use the WAV version if a strict duration limit cannot otherwise be reliably met and the user can accept WAV. State when picks are based only on captions.
+
+## Always check the finished edits
+
+- Check every in point, splice, and out point in the exported audio. Confirm that each speaker, first word, and last word are correct, and that no cut changes the meaning. Listen where possible. If listening is unavailable, re-transcribe the rendered edges and check the waveform or pauses. Say how you verified the edit.
+- Respect an explicit request for exact timestamps or duration. If an exact boundary clips speech, keep that timing and flag it. Otherwise move only as far as needed to reach a complete word or natural pause, and disclose the adjustment. Check that the file decodes, the measured duration meets the request, and the delivered link points to the exported file.
 
 ## Deliver
 
