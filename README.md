@@ -10,6 +10,14 @@ Give [SKILL.md](SKILL.md) to a compatible skills-enabled assistant. If skill ins
 
 > Find three 10–20 second moments about battery life in this YouTube video. Give me clickable timestamp links. I only need the picks.
 
+## When a YouTube link only plays in the browser
+
+The skill uses the link and captions to identify the requested passage. If the stream is unavailable for export, it searches for the same recording on the broadcaster's site, in the station's embedded player, or in the official podcast feed. It matches the words before transferring timestamps because another version may start at a different point or contain different edits. If no playable source can be exported, it returns verified timestamp picks when available.
+
+## Always check edits before use
+
+Play back every exported clip. Check the first word, every splice, and the full last word. Confirm the speaker, meaning, and runtime against the source. If a requested timestamp falls inside a word, tell the assistant whether you want exact timing or a clean boundary. For radio, also check that the script and cut fit your available airtime.
+
 ## Requirements
 
 - No plugin or MCP server is required.
